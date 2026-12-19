@@ -9,6 +9,7 @@ export type Span =
   | { kind: 'strong' | 'emphasis' | 'strike'; spans: Span[] }
 
 /** `isDone` is set on an item of a task list. */
+/** `marker` is an ordered item's number, and empty for a bullet. */
 export type ListItem = { depth: number; marker: string; spans: Span[]; isDone?: boolean }
 
 export type Accent = { kind: 'plain' | 'number' | 'path'; text: string }
@@ -217,8 +218,7 @@ const readList = (lines: readonly string[]): ListItem[] | null => {
     const ordinal = previous === null ? Number.parseInt(bullet, 10) : previous + 1
     counters[depth] = isOrdered ? ordinal : null
 
-    const glyph = depth === 0 ? '•' : '–'
-    const marker = isOrdered ? `${ordinal}.` : glyph
+    const marker = isOrdered ? `${ordinal}.` : ''
     drafts.push({ depth, marker, text })
     isAfterBlank = false
   }

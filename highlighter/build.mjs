@@ -1,15 +1,17 @@
 // Writes what the mod's hooks folder holds of Shiki: highlighter.mjs with its
 // types, the regular expression engine onig.wasm, a file for each grammar in
-// languages/, and their licences.
+// languages/, and their licences. And the theme's rules, for the Codex theme.
 import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
+import dracula from 'shiki/themes/dracula.mjs'
 import { wasmBinaryPromise } from 'shiki/wasm'
 import { build } from 'esbuild'
 
 import { LANGUAGES } from './languages.mjs'
 
 const HOOKS = '../hooks'
+export const THEME_RULES = '../codex/dracula.json'
 // Claude Code does not read a larger module.
 const LARGEST_MODULE = 1_048_576
 const BUILT_BY = '// Built by highlighter (npm run build).'
@@ -104,6 +106,11 @@ const buildLanguages = async folder => {
   return Object.keys(languages).length
 }
 
+const rules = dracula.tokenColors.map(({ scope, settings }) => JSON.stringify({ scope, settings }))
+
+/** The theme's colors by scope, which the Codex theme starts from. Read here, as Shiki changes a theme it uses. */
+export const themeRules = `[\n${rules.join(',\n')}\n]\n`
+
 /** Builds into a folder that holds nothing else of the build's. */
 export const bundle = async folder => {
   await rm(`${folder}/languages`, { recursive: true, force: true })
@@ -121,7 +128,7 @@ export const bundle = async folder => {
     target: 'es2024',
     // Not ../tsconfig.json, whose base Claude Code writes when it loads the mod.
     tsconfigRaw: '{}',
-    banner: { js: `${BUILT_BY} Shiki, MIT: LICENSE.shiki.` },
+    banner: { js: `${BUILT_BY} Shiki, MIT: LICENSE.shiki. Dracula theme, MIT: ../LICENSE.dracula.` },
   })
   const { size } = await stat(outfile)
   if (size > LARGEST_MODULE) {
@@ -135,5 +142,6 @@ export const bundle = async folder => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { count, size } = await bundle(here(HOOKS))
+  await writeFile(here(THEME_RULES), themeRules)
   console.log(`${count} languages; highlighter.mjs: ${size} bytes`)
 }

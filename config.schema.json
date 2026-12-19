@@ -1,0 +1,1005 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ashtonian/dracula-stream/main/config.schema.json",
+  "title": "dracula-stream",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "enabled": {
+      "description": "Off leaves everything to Claude Code and prismantis",
+      "type": "boolean",
+      "default": true
+    },
+    "foreground": {
+      "description": "Code without a color of its own",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#f8f8f2"
+    },
+    "background": {
+      "description": "What the backgrounds of changed lines are mixed with. Set it to your terminal’s",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#282a36"
+    },
+    "backgroundDark": {
+      "description": "Behind code blocks",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#21222c"
+    },
+    "backgroundLight": {
+      "description": "Behind your prompts",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#343746"
+    },
+    "comment": {
+      "description": "Comments in code, and quiet marks",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#6272a4"
+    },
+    "muted": {
+      "description": "Command output",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#8f9abb"
+    },
+    "red": {
+      "description": "Errors and removed lines",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#ff5555"
+    },
+    "orange": {
+      "description": "Bold text, and parameters in code",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#ffb86c"
+    },
+    "yellow": {
+      "description": "Prompts, and strings in code",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#f1fa8c"
+    },
+    "green": {
+      "description": "Success, added lines, and functions in code",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#50fa7b"
+    },
+    "cyan": {
+      "description": "Links, paths, and types in code",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#8be9fd"
+    },
+    "purple": {
+      "description": "The bar beside replies, and numbers",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#bd93f9"
+    },
+    "pink": {
+      "description": "Titles, tool names, and keywords in code",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "default": "#ff79c6"
+    },
+    "barColor": {
+      "description": "The bar beside a reply",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "purple"
+    },
+    "textColor": {
+      "description": "A reply’s plain text",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "none"
+    },
+    "titleColor": {
+      "description": "Headings of level 1",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "pink"
+    },
+    "sectionColor": {
+      "description": "Headings of level 2",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "purple"
+    },
+    "subsectionColor": {
+      "description": "Headings of level 3 and below",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "cyan"
+    },
+    "strongColor": {
+      "description": "Bold text",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "orange"
+    },
+    "emphasisColor": {
+      "description": "Italic text",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "yellow"
+    },
+    "inlineCodeColor": {
+      "description": "Inline code",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "green"
+    },
+    "linkColor": {
+      "description": "Links",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "cyan"
+    },
+    "numberColor": {
+      "description": "Numbers in text",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "purple"
+    },
+    "pathColor": {
+      "description": "Paths in text and in tool rows",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "cyan"
+    },
+    "markerColor": {
+      "description": "List markers",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "pink"
+    },
+    "promptColor": {
+      "description": "What you type",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "yellow"
+    },
+    "promptMarkColor": {
+      "description": "The mark before a prompt",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "pink"
+    },
+    "promptBackground": {
+      "description": "Behind a prompt",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "backgroundLight"
+    },
+    "toolColor": {
+      "description": "A tool’s name",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "pink"
+    },
+    "argumentColor": {
+      "description": "What a tool is given, other than a path or a command",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "yellow"
+    },
+    "outputColor": {
+      "description": "Command output, and the mark of a running tool",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "muted"
+    },
+    "successColor": {
+      "description": "The mark of a finished tool, ticked tasks, and counts of added lines",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "green"
+    },
+    "failureColor": {
+      "description": "The mark of a failed tool, error output, and counts of removed lines",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "red"
+    },
+    "quietColor": {
+      "description": "Line numbers, counts of hidden lines, and open tasks",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "comment"
+    },
+    "dividerColor": {
+      "description": "The line that closes a turn",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "comment"
+    },
+    "codeBackground": {
+      "description": "Behind a code block",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ],
+      "default": "backgroundDark"
+    },
+    "addedBackground": {
+      "description": "Behind an added line",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ]
+    },
+    "addedPartBackground": {
+      "description": "Behind the part of an added line that differs",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ]
+    },
+    "removedBackground": {
+      "description": "Behind a removed line",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ]
+    },
+    "removedPartBackground": {
+      "description": "Behind the part of a removed line that differs",
+      "anyOf": [
+        {
+          "enum": [
+            "foreground",
+            "background",
+            "backgroundDark",
+            "backgroundLight",
+            "comment",
+            "muted",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "cyan",
+            "purple",
+            "pink",
+            "none"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      ]
+    },
+    "drawReplies": {
+      "description": "Claude’s replies",
+      "type": "boolean",
+      "default": true
+    },
+    "drawPrompts": {
+      "description": "Your prompts",
+      "type": "boolean",
+      "default": true
+    },
+    "drawTools": {
+      "description": "The row that names a tool and what it was given",
+      "type": "boolean",
+      "default": true
+    },
+    "drawOutput": {
+      "description": "The output of shell commands",
+      "type": "boolean",
+      "default": true
+    },
+    "drawEdits": {
+      "description": "The diffs of edits, and new files",
+      "type": "boolean",
+      "default": true
+    },
+    "drawCode": {
+      "description": "Code blocks",
+      "type": "boolean",
+      "default": true
+    },
+    "drawPictures": {
+      "description": "Tables, quotes, charts and diagrams, through prismantis",
+      "type": "boolean",
+      "default": true
+    },
+    "showBar": {
+      "description": "The bar beside a reply",
+      "type": "boolean",
+      "default": true
+    },
+    "showDivider": {
+      "description": "The line that closes a turn",
+      "type": "boolean",
+      "default": true
+    },
+    "showCopyButtons": {
+      "description": "Copy buttons on code blocks, in the fullscreen layout",
+      "type": "boolean",
+      "default": true
+    },
+    "colorNumbersAndPaths": {
+      "description": "Numbers and paths in plain text",
+      "type": "boolean",
+      "default": true
+    },
+    "colorEmbeddedCode": {
+      "description": "Scripts inside shell commands, in their own language’s colors",
+      "type": "boolean",
+      "default": true
+    },
+    "commandLines": {
+      "description": "Lines of a shell command shown",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 2
+    },
+    "commandCharacters": {
+      "description": "Characters of a shell command or other argument shown",
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 20000,
+      "default": 160
+    },
+    "outputLines": {
+      "description": "Rows of output shown before ctrl+o",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 3
+    },
+    "newFileLines": {
+      "description": "Lines of a new file shown before ctrl+o",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 10
+    },
+    "longestCode": {
+      "description": "Lines of the longest code or diff to color",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000,
+      "default": 400
+    },
+    "tabWidth": {
+      "description": "Columns of a tab in code",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "default": 4
+    },
+    "promptSymbol": {
+      "description": "Before a prompt",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "❯"
+    },
+    "toolSymbol": {
+      "description": "Before a tool’s name",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "⏺"
+    },
+    "outputSymbol": {
+      "description": "Before a tool’s output",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "⎿"
+    },
+    "bulletSymbol": {
+      "description": "Before a list item",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "•"
+    },
+    "nestedBulletSymbol": {
+      "description": "Before an item of a nested list",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "–"
+    },
+    "doneSymbol": {
+      "description": "A ticked task",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "✓"
+    },
+    "openSymbol": {
+      "description": "An open task",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "☐"
+    },
+    "dividerSymbol": {
+      "description": "What the line that closes a turn is made of",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "default": "─"
+    }
+  }
+}

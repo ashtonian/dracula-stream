@@ -1,9 +1,16 @@
-import { describe, expect, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
+import { describe, expect, mock, test } from 'claude-code/testing'
 
 import { readBlocks, readSpans, splitAccents } from './markdown.js'
 import { findChange, readDiff } from './diff.js'
 import { findEmbedded } from './embedded.js'
 import { expandTabs, languageOf, readCall, readOutput, shortenCommand, shortenOutput, shortenPath } from './calls.js'
+import { resolveConfig } from './resolve.js'
+import { readEnvironment } from './environment.js'
+import { OPTIONS, variableOf } from './options.js'
+import type { Option } from './options.js'
+
+const LENGTH = { commandLines: 2, commandCharacters: 160 }
 
 describe('readBlocks', () => {
   test('splits headings, paragraphs and lists', () => {
@@ -122,14 +129,14 @@ test('leaves a path to the engine where a click on it opens the file', async ($,
 
 describe('shell rows', () => {
   test('hides rows only when that saves room', () => {
-    expect(shortenOutput('1\n2\n3\n4', 80)).toEqual({ shown: ['1', '2', '3', '4'], hidden: 0 })
-    expect(shortenOutput('1\n2\n3\n4\n5', 80)).toEqual({ shown: ['1', '2', '3'], hidden: 2 })
-    expect(shortenOutput('abcdef', 4).shown).toEqual(['abcd', 'ef'])
+    expect(shortenOutput('1\n2\n3\n4', 80, 3)).toEqual({ shown: ['1', '2', '3', '4'], hidden: 0 })
+    expect(shortenOutput('1\n2\n3\n4\n5', 80, 3)).toEqual({ shown: ['1', '2', '3'], hidden: 2 })
+    expect(shortenOutput('abcdef', 4, 3).shown).toEqual(['abcd', 'ef'])
   })
 
   test('shortens a command to two lines', () => {
-    expect(shortenCommand('a\nb\nc')).toBe('a\nb…')
-    expect(shortenCommand('a\nb')).toBe('a\nb')
+    expect(shortenCommand('a\nb\nc', LENGTH)).toBe('a\nb…')
+    expect(shortenCommand('a\nb', LENGTH)).toBe('a\nb')
   })
 
   for (const [name, output] of [
@@ -373,4 +380,146 @@ test('draws a table with prismantis when it is installed, else with the engine',
   })
   expect(await ui.findAll({ type: 'Markdown' })).toHaveLength(1)
   await ui.unmount()
+})
+
+describe('resolveConfig', () => {
+  test('draws in Dracula when nothing is set', () => {
+    const { config, problems } = resolveConfig({})
+    expect(problems).toEqual([])
+    expect(config.syntax.size).toBe(0)
+    expect(config).toMatchObject({
+      barColor: '#bd93f9', titleColor: '#ff79c6', sectionColor: '#bd93f9', subsectionColor: '#8be9fd',
+      strongColor: '#ffb86c', emphasisColor: '#f1fa8c', inlineCodeColor: '#50fa7b', linkColor: '#8be9fd',
+      numberColor: '#bd93f9', pathColor: '#8be9fd', markerColor: '#ff79c6', promptColor: '#f1fa8c',
+      promptMarkColor: '#ff79c6', promptBackground: '#343746', toolColor: '#ff79c6', argumentColor: '#f1fa8c',
+      outputColor: '#8f9abb', successColor: '#50fa7b', failureColor: '#ff5555', quietColor: '#6272a4',
+      dividerColor: '#6272a4', codeBackground: '#21222c', foreground: '#f8f8f2',
+      // What VS Code's Dracula theme mixes for a changed line and the part that differs.
+      addedBackground: '#2d443f', addedPartBackground: '#315b46',
+      removedBackground: '#6b3740', removedPartBackground: '#994146',
+    })
+    expect(config.textColor).toBe(undefined)
+  })
+
+  test('takes a palette color into everything drawn in it', () => {
+    const { config } = resolveConfig({ green: '#0f0', yellow: '#ffee00', background: '#000000' })
+    expect([config.successColor, config.inlineCodeColor, config.promptColor]).toEqual(['#00ff00', '#00ff00', '#ffee00'])
+    expect(config.addedBackground).toBe('#002000')
+    expect(config.syntax.get('#50fa7b')).toBe('#00ff00')
+    expect([config.syntax.get('#f1fa8c'), config.syntax.get('#e9f284')]).toEqual(['#ffee00', '#ffee00'])
+  })
+
+  test('reads a color as hex, as a name of the palette or as none', () => {
+    const { config, problems } = resolveConfig({ barColor: 'pink', linkColor: '#ABC', promptBackground: 'none' })
+    expect([config.barColor, config.linkColor, config.promptBackground]).toEqual(['#ff79c6', '#aabbcc', undefined])
+    expect(problems).toEqual([])
+  })
+
+  test('puts the environment before the file', () => {
+    const { config } = resolveConfig(
+      { outputLines: 10, showBar: true, toolSymbol: '*' },
+      { outputLines: '50', showBar: 'off', toolSymbol: '' },
+    )
+    expect([config.outputLines, config.showBar, config.toolSymbol]).toEqual([50, false, '*'])
+  })
+
+  test('turns every part off with enabled', () => {
+    const { config } = resolveConfig({ enabled: false, drawReplies: true })
+    expect([config.drawReplies, config.drawPrompts, config.showDivider]).toEqual([false, false, false])
+  })
+
+  for (const [name, file, problem] of [
+    ['a color', { barColor: 'purpel' }, 'barColor: "purpel" is not a color'],
+    ['a palette color that names another', { pink: 'purple' }, 'pink: "purple" is not a color'],
+    ['a switch', { showBar: 'maybe' }, 'showBar: "maybe" is not true or false'],
+    ['a length', { outputLines: 0 }, 'outputLines: 0 is not a whole number from 1 to 1000'],
+    ['a symbol', { toolSymbol: '=>' }, 'toolSymbol: "=>" is not one character'],
+    ['an unknown option', { barColour: 'pink' }, 'barColour: there is no such option'],
+    ['a list', [], 'the config file does not hold a JSON object'],
+  ] as const) {
+    test(`names ${name} it can't use and keeps the default`, () => {
+      const { config, problems } = resolveConfig(file)
+      expect(problems).toHaveLength(1)
+      expect(problems[0]).toContain(problem)
+      expect(config).toEqual(resolveConfig({}).config)
+    })
+  }
+})
+
+test('reads a variable for every option', async () => {
+  const names = Object.keys(OPTIONS)
+  const variables = new Map(names.map(name => [variableOf(name), name]))
+  const engine = { env: { get: (name: string) => Promise.resolve(variables.get(name)) } }
+  expect(variableOf('barColor')).toBe('DRACULA_STREAM_BAR_COLOR')
+  expect(await readEnvironment(engine as never)).toEqual(Object.fromEntries(names.map(name => [name, name])))
+})
+
+test('every default is a value its option takes', () => {
+  const given = Object.entries<Option>(OPTIONS).filter(([, option]) => typeof option.default !== 'object')
+  const { config, problems } = resolveConfig(Object.fromEntries(given.map(([name, option]) => [name, option.default])))
+  expect(problems).toEqual([])
+  expect(config).toEqual(resolveConfig({}).config)
+})
+
+describe('a config file', () => {
+  const PROMPT = { ...REPLY, component: 'UserMessage', surface: 'terminal' } as const
+  const typed = { text: 'hello', origin: { kind: 'composer' } } as const
+
+  const keep = (on: On, path: string, text: string): string[] => {
+    const toasts: string[] = []
+    on('settings.read', () => ({ value: {} }))
+    on('fs.exists', (_, e) => ({ value: e.path === path }))
+    on('fs.read', () => ({ value: text }))
+    on('ui.log', () => ({ value: undefined }))
+    on('ui.toast', (_, e) => {
+      toasts.push(String(e.text))
+      return { value: undefined }
+    })
+    return toasts
+  }
+
+  test('in the home folder changes what is drawn', async ($, on) => {
+    mock.env(on, { HOME: '/home/me' })
+    const toasts = keep(on, '/home/me/.claude/dracula-stream.json', '{"titleColor":"green","showBar":false}')
+    const ui = await $.ui.mount({ ...REPLY, surface: 'terminal', props: { text: '# Title', isFirstOfReply: true } })
+    expect((await ui.find({ type: 'Text', text: /^Title$/ }))?.props.color).toBe('#50fa7b')
+    const boxes = await ui.findAll({ type: 'Box' })
+    expect(boxes.filter(box => box.props.position === 'absolute')).toHaveLength(0)
+    expect(toasts).toEqual([])
+    await ui.unmount()
+  })
+
+  test('named by a variable is read there, and its mistakes are shown once', async ($, on) => {
+    mock.env(on, { HOME: '/home/me', DRACULA_STREAM_CONFIG: '~/look.json' })
+    const toasts = keep(on, '/home/me/look.json', '{"promptColor":"purpel","promptSymbol":">"}')
+    for (const requestId of ['one', 'two']) {
+      const ui = await $.ui.mount({ ...PROMPT, requestId, props: typed as never })
+      expect((await ui.find({ type: 'Text', text: /^hello$/ }))?.props.color).toBe('#f1fa8c')
+      expect(await ui.find({ type: 'Text', text: /^>$/ })).toBeDefined()
+      await ui.unmount()
+    }
+    expect(toasts).toHaveLength(1)
+    expect(toasts[0]).toContain('promptColor: "purpel" is not a color')
+  })
+
+  test('that is not JSON leaves the defaults and says so', async ($, on) => {
+    mock.env(on, { HOME: '/home/me' })
+    const toasts = keep(on, '/home/me/.claude/dracula-stream.json', '{"promptColor":')
+    const ui = await $.ui.mount({ ...PROMPT, props: typed as never })
+    expect((await ui.find({ type: 'Text', text: /^hello$/ }))?.props.color).toBe('#f1fa8c')
+    expect(toasts[0]).toContain('reading /home/me/.claude/dracula-stream.json')
+    await ui.unmount()
+  })
+
+  test('can leave a part to Claude Code', async ($, on) => {
+    mock.env(on, { HOME: '/home/me', DRACULA_STREAM_DRAW_PROMPTS: 'false' })
+    keep(on, '', '')
+    on('ui.render', (inner, e) => {
+      const { Text } = inner.ui.resolve(e)
+      return <Text>engine</Text>
+    })
+    const ui = await $.ui.mount({ ...PROMPT, props: typed as never })
+    expect((await ui.find({ type: 'Text' }))?.text).toBe('engine')
+    await ui.unmount()
+  })
 })
