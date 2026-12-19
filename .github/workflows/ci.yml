@@ -20,6 +20,18 @@ jobs:
       - name: the mod loads and its tests pass
         run: claude plugin validate . && claude plugin test .
 
+  options:
+    name: options
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: the schema, the README's tables and the Codex theme match the options
+        run: node scripts/options.mjs --check
+
   highlighter:
     name: highlighter
     runs-on: ubuntu-latest

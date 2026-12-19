@@ -9,7 +9,7 @@ import { createHighlighterCore } from 'shiki/core'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import dracula from 'shiki/themes/dracula.mjs'
 
-import { bundle, readGrammars } from './build.mjs'
+import { THEME_RULES, bundle, readGrammars, themeRules } from './build.mjs'
 import { LANGUAGES } from './languages.mjs'
 import { highlight, startOniguruma } from '../hooks/highlighter.mjs'
 
@@ -110,6 +110,11 @@ for (const language of languages) {
   if (colors(highlight(code, language) ?? []) !== colors(expectedLines)) {
     failures.push(`${language}: not the colors VS Code gives it`)
   }
+}
+
+const rules = await readFile(new URL(THEME_RULES, import.meta.url), 'utf8').catch(() => '')
+if (rules !== themeRules) {
+  failures.push('the theme rules are not what this source builds, run npm run build')
 }
 
 const listFiles = async folder => {

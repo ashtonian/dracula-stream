@@ -6,9 +6,9 @@ export type Call = { name: string; path?: string; argument?: string }
 
 export type Rows = { shown: string[]; hidden: number }
 
-const SHORT_COMMAND = { lines: 2, characters: 160 }
+export type CommandLength = { commandLines: number; commandCharacters: number }
+
 const MCP_TOOL = /^mcp__(.+?)__(.+)$/
-const SHORT_OUTPUT_ROWS = 3
 const CWD_NOTICE = /(?:^|\n)(Shell cwd was reset to .+)$/
 // A drawing may hold no control character but tab and newline.
 const UNDRAWABLE = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/
@@ -102,14 +102,14 @@ export const readOutput = (output: unknown): ShellOutput | null => {
   return { stdout, stderr, notice, isPartial: output.persistedOutputPath !== undefined }
 }
 
-export const shortenCommand = (command: string): string => {
+export const shortenCommand = (command: string, { commandCharacters, commandLines }: CommandLength): string => {
   const lines = command.split('\n')
-  const short = lines.slice(0, SHORT_COMMAND.lines).join('\n').slice(0, SHORT_COMMAND.characters)
+  const short = lines.slice(0, commandLines).join('\n').slice(0, commandCharacters)
   return short === command ? command : `${short.trimEnd()}…`
 }
 
-/** The first rows of text once wrapped to width, and how many follow. */
-export const shortenOutput = (text: string, width: number): Rows => {
+/** The first `most` rows of text once wrapped to width, and how many follow. */
+export const shortenOutput = (text: string, width: number, most: number): Rows => {
   const rows = text.split('\n').flatMap(line => {
     const wrapped: string[] = []
     for (let at = 0; at === 0 || at < line.length; at += width) {
@@ -118,8 +118,8 @@ export const shortenOutput = (text: string, width: number): Rows => {
     return wrapped
   })
   // A line saying that one row is hidden takes the room of that row.
-  if (rows.length <= SHORT_OUTPUT_ROWS + 1) {
+  if (rows.length <= most + 1) {
     return { shown: rows, hidden: 0 }
   }
-  return { shown: rows.slice(0, SHORT_OUTPUT_ROWS), hidden: rows.length - SHORT_OUTPUT_ROWS }
+  return { shown: rows.slice(0, most), hidden: rows.length - most }
 }
