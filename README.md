@@ -69,7 +69,8 @@ None for other mods. It calls one thing from another mod: `$.prismantis.markdown
 - Only the terminal is drawn, not the desktop app or VS Code.
 - A block takes its colors once it is complete. Text still streaming has Claude Code's own look.
 - In the fullscreen layout, text that names a file keeps Claude Code's look, so the path stays clickable.
-- Code over 400 lines, or in a language that isn't bundled, keeps Claude Code's look.
+- Code over 400 lines, or in a language that isn't bundled, keeps Claude Code's look. So does any markdown neither mod can read with certainty.
+- Claude Code also keeps drawing calls it folds into one line (reads, searches), errors, output that has colors of its own, and the call rows of the `ctrl+o` view.
 - The first C++ block of a session takes about 2 s to color, and resuming a session that has one about 5 s. Other languages take at most 0.25 s the first time.
 - In a resumed session your earlier prompts are white, because Claude Code no longer says who wrote them.
 
@@ -85,7 +86,7 @@ There is nothing to run or monitor. If replies lose their colors:
 
 1. Run `claude plugin list`. If prismantis is missing or disabled, run `claude plugin install prismantis@dracula-stream` or `claude plugin enable prismantis@dracula-stream`.
 2. Run `claude plugin validate <folder>` on the installed copy. An error there means this Claude Code version changed something the mod uses.
-3. Run `claude --debug` and look for `dracula-stream` in the log. A skipped hook is named there with the reason.
+3. Run `claude --debug` and look for `dracula-stream` in the log. A skipped hook is named there with the reason. `starting onig.wasm` there means only C++ lost its colors.
 
 To remove both:
 
@@ -103,7 +104,9 @@ claude plugin test .
 claude plugin validate .
 ```
 
-`hooks/highlighter.mjs`, `hooks/languages/` and `hooks/onig.wasm` are generated. To add a language, add it to [languages.mjs](highlighter/languages.mjs) and run this with Node 24:
+`hooks/highlighter.mjs`, `hooks/languages/` and `hooks/onig.wasm` are generated from Shiki, because a mod can't import packages. A grammar is loaded when its language first appears. Only C++ needs `onig.wasm`, VS Code's own regular expression engine; JavaScript's starts faster and gives the rest the same colors. The build refuses a grammar whose licence doesn't allow a copy, which leaves out `nginx` and `glsl`.
+
+To add a language, add it to [languages.mjs](highlighter/languages.mjs) and run this with Node 24:
 
 ```sh
 cd highlighter
