@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mod:
+    name: mod
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.353
+      - name: the mod loads and its tests pass
+        run: claude plugin validate . && claude plugin test .
+
+  highlighter:
+    name: highlighter
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: highlighter
+    steps:
+      - uses: actions/checkout@v7
+      - name: the committed build is current and colors code as VS Code does
+        run: npm ci --ignore-scripts && npm run check
